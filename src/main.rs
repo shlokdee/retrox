@@ -1,0 +1,74 @@
+use std::env;
+use std::path::Path;
+use std::path::PathBuf;
+use std::fs;
+use std::io;
+
+enum Console{
+    Nes,
+    Snes,
+    N64,
+    Gameboy,
+    Ps1,
+    Ps2,
+    Psp,
+}
+
+struct Game {
+    name: String,
+    filepath: PathBuf,
+    console: Console,
+    size: u64,
+}
+
+impl Game {
+    fn new(path: PathBuf) -> Self{
+        let name="path".to_string();
+        let filepath=path.to_path_buf();
+        let ext=path.extension();
+        let console= Console::Nes;
+        let size=6400;
+        Self{
+            name,
+            filepath,
+            console,
+            size,
+
+        }
+
+    }
+}
+
+//let games:Vec<Game>=new();
+
+
+fn main() -> io::Result<()>{
+    let args:Vec<String>=env::args().collect();
+    if args.len()<=1{
+        println!("add rom path");
+    }else{
+        let rom_path=Path::new(&args[1]);
+        if rom_path.is_dir(){
+            let files: Vec<_> = fs::read_dir(rom_path)?
+                .filter_map(|res| res.ok())
+                .map(|entry| entry.path())
+                .filter(|path| path.is_file())
+                .collect();
+            
+            if files.len()<=0{
+                println!("no files found");
+            }else{
+
+                for file in files{
+                    let newgame=Game::new(file);
+                    println!("{}", newgame.name);
+                }
+
+                
+            }
+        }else{
+            println!("invalid path");
+        }
+    }
+    Ok(())
+}
