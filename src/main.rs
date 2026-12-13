@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::fs;
 use std::io;
 
+#[derive(Debug)]
 enum Console{
     Nes,
     Snes,
@@ -12,6 +13,7 @@ enum Console{
     Ps1,
     Ps2,
     Psp,
+    Nil,
 }
 
 struct Game {
@@ -23,14 +25,18 @@ struct Game {
 
 impl Game {
     fn new(path: PathBuf) -> Self{
-        let name="path".to_string();
-        let filepath=path.to_path_buf();
-        let ext=path.extension();
-        let console= Console::Nes;
+        let name=path.file_stem().expect("REASON").to_str().expect("REASON").to_string();
+        let ext=path.extension().expect("REASON").to_str();
+        let console = match ext {
+            Some("sfc")=>Console::Snes,
+            Some("n64") | Some("z64")=> Console::N64,
+            None=>Console::Nil,
+            Some(&_)=> Console::Nil
+        };
         let size=6400;
         Self{
             name,
-            filepath,
+            filepath: path,
             console,
             size,
 
@@ -61,7 +67,7 @@ fn main() -> io::Result<()>{
 
                 for file in files{
                     let newgame=Game::new(file);
-                    println!("{}", newgame.name);
+                    println!("Name: {}, Console: {:?}, File path: {:?}",newgame.name, newgame.console, newgame.filepath);
                 }
 
                 
