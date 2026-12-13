@@ -1,3 +1,5 @@
+mod lretro;
+
 use std::env;
 use std::path::Path;
 use std::path::PathBuf;
@@ -10,6 +12,8 @@ enum Console{
     Snes,
     N64,
     Gameboy,
+    GameboyColor,
+    GameboyAdvance,
     Ps1,
     Ps2,
     Psp,
@@ -30,6 +34,11 @@ impl Game {
         let console = match ext {
             Some("sfc")=>Console::Snes,
             Some("n64") | Some("z64")=> Console::N64,
+            Some("nes")=> Console::Nes,
+            Some("gb")=> Console::Gameboy,
+            Some("gbc")=> Console::GameboyColor,
+            Some("gba")=> Console::GameboyAdvance,
+            Some("cue") | Some("chd") | Some("pbp")=> Console::Ps1,
             None=>Console::Nil,
             Some(&_)=> Console::Nil
         };
@@ -49,6 +58,8 @@ impl Game {
 
 
 fn main() -> io::Result<()>{
+    lretro::test_load_core(Path::new(r"D:\coding\testcores\snes9x_libretro.dll"));
+
     let args:Vec<String>=env::args().collect();
     if args.len()<=1{
         println!("add rom path");
